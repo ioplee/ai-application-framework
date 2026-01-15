@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  # 后端服务
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "${BACKEND_PORT:-8000}:${BACKEND_PORT:-8000}"
+    environment:
+      - BACKEND_PORT=${BACKEND_PORT:-8000}
+      - LLM_API_URL=${LLM_API_URL:-http://host.docker.internal:8000/v1}
+      - VECTOR_DB_TYPE=${VECTOR_DB_TYPE:-qdrant}
+      - QDRANT_URL=${QDRANT_URL:-http://qdrant:6333}
+      - QDRANT_COLLECTION=${QDRANT_COLLECTION:-documents}
+      - NEO4J_URI=${NEO4J_URI:-bolt://neo4j:7687}
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-password}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-BAAI/bge-large-zh-v1.5}
+      - MILVUS_HOST=${MILVUS_HOST:-milvus}
+      - MILVUS_PORT=${MILVUS_PORT:-19530}
+      - MILVUS_COLLECTION=${MILVUS_COLLECTION:-documents}
+      - MILVUS_USER=${MILVUS_USER:-}
+      - MILVUS_PASSWORD=${MILVUS_PASSWORD:-}
+      - MILVUS_SECURITY=${MILVUS_SECURITY:-false}
+    volumes:
+      - ./config:/app/external-config:ro
+    depends_on:
+      - qdrant
+      - milvus
+      - neo4j
+    networks:
+      - ai-network
+
+  # 前端服务
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    volumes:
+      - ./config:/etc/nginx/external-config:ro
+    environment:
+      - API_BASE_URL=${API_BASE_URL:-http://localhost:${BACKEND_PORT:-8000}/api}
+    networks:
+      - ai-network
+
+  # 向量数据库 - Qdrant
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "${QDRANT_PORT:-6333}:6333"
+      - "${QDRANT_GRPC_PORT:-6334}:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    networks:
+      - ai-network
+
+  # 向量数据库 - Milvus
+  milvus:
+    image: milvusdb/milvus:v2.3.4
+    ports:
+      - "${MILVUS_PORT:-19530}:19530"
+      - "${MILVUS_HTTP_PORT:-9091}:9091"
+    volumes:
+      - milvus-data:/var/lib/milvus
+    networks:
+      - ai-network
+
+  # 图数据库
+  neo4j:
+    image: neo4j:latest
+    ports:
+      - "${NEO4J_HTTP_PORT:-7474}:7474"
+      - "${NEO4J_BOLT_PORT:-7687}:7687"
+    environment:
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-password}
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*
+      - NEO4J_PLUGINS=["apoc"]
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+    networks:
+      - ai-network
+
+volumes:
+  qdrant-data:
+  milvus-data:
+  neo4j-data:
+  neo4j-logs:
+
+networks:
+  ai-network:
+    driver: bridge

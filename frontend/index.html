@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI应用框架</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部导航 -->
+        <header class="header">
+            <h1>AI应用框架</h1>
+            <nav>
+                <ul>
+                    <li><button class="nav-btn active" data-tab="chat">聊天</button></li>
+                    <li><button class="nav-btn" data-tab="vector">向量存储</button></li>
+                    <li><button class="nav-btn" data-tab="graph">图数据库</button></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 聊天模块 -->
+            <section id="chat" class="tab-content active">
+                <div class="chat-container">
+                    <div class="chat-history" id="chatHistory">
+                        <!-- 聊天记录会动态添加 -->
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatMessage" placeholder="输入消息...">
+                        <button id="sendMessage">发送</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 向量存储模块 -->
+            <section id="vector" class="tab-content">
+                <div class="vector-container">
+                    <div class="vector-upload">
+                        <h3>添加文档</h3>
+                        <textarea id="documentContent" placeholder="输入文档内容..."></textarea>
+                        <input type="text" id="documentMetadata" placeholder="元数据 (JSON格式)">
+                        <button id="addDocument">添加</button>
+                    </div>
+                    <div class="vector-search">
+                        <h3>搜索文档</h3>
+                        <input type="text" id="searchQuery" placeholder="输入搜索查询...">
+                        <input type="number" id="searchK" value="3" min="1" max="10">
+                        <button id="searchDocument">搜索</button>
+                        <div class="search-results" id="searchResults">
+                            <!-- 搜索结果会动态添加 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 图数据库模块 -->
+            <section id="graph" class="tab-content">
+                <div class="graph-container">
+                    <div class="graph-operations">
+                        <h3>节点操作</h3>
+                        <input type="text" id="nodeLabel" placeholder="节点标签">
+                        <input type="text" id="nodeProperties" placeholder="节点属性 (JSON格式)">
+                        <button id="createNode">创建节点</button>
+                    </div>
+                    <div class="graph-query">
+                        <h3>执行查询</h3>
+                        <textarea id="cypherQuery" placeholder="输入Cypher查询..."></textarea>
+                        <button id="executeQuery">执行</button>
+                        <div class="query-results" id="queryResults">
+                            <!-- 查询结果会动态添加 -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 底部信息 -->
+        <footer class="footer">
+            <p>基于LangChain、Qdrant、Neo4j和本地大模型的AI应用框架</p>
+        </footer>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
